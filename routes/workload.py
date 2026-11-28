@@ -9,7 +9,7 @@ from contextlib import closing
 from flask import Blueprint, abort, render_template
 
 from db import get_db
-from timetable.slots import DAYS, PERIODS, TIMINGS, BREAKS, build_empty_grid
+from timetable.slots import DAYS, PERIODS, DAY_PERIODS, TIMINGS, BREAKS, build_empty_grid
 
 
 workload_bp = Blueprint("workload", __name__, url_prefix="/workload")
@@ -132,6 +132,34 @@ def make_faculty_grid(classes):
     return grid
 
 
+def get_free_periods(classes):
+    """Return valid free slots for each day and their total teaching-time value.
+
+    Only DAY_PERIODS is used as the source of possible free slots.  This means
+    breaks, lunch, and periods after college closes are never counted as free.
+    """
+    occupied = {day: set() for day in DAYS}
+    for item in classes:
+        day, slot = item["day"], item["slot"]
+        if day in occupied and slot in DAY_PERIODS[day]:
+            occupied[day].add(slot)
+
+    free_by_day = {}
+    total_minutes = 0
+    for day in DAYS:
+        free_by_day[day] = []
+        for slot in DAY_PERIODS[day]:
+            if slot not in occupied[day]:
+                duration = slot_duration_minutes(slot)
+                free_by_day[day].append({
+                    "slot": slot,
+                    "timing": TIMINGS[slot],
+                    "duration_minutes": duration,
+                })
+                total_minutes += duration
+    return free_by_day, total_minutes
+
+
 @workload_bp.route("/")
 def summary():
     """Show workload totals for all faculty members."""
@@ -151,6 +179,7 @@ def faculty_timetable(faculty_id):
         abort(404)
 
     workload = next(item for item in faculty_workloads if item["id"] == faculty_id)
+    free_periods, free_minutes = get_free_periods(classes)
     return render_template(
         "workload/faculty_timetable.html",
         faculty=faculty,
@@ -160,4 +189,7 @@ def faculty_timetable(faculty_id):
         periods=PERIODS,
         timings=TIMINGS,
         breaks=BREAKS,
+        free_periods=free_periods,
+        free_minutes=free_minutes,
+        free_hours=free_minutes / 60,
     )

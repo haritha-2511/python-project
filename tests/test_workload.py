@@ -6,7 +6,7 @@ the project's timetable.db file.
 import sqlite3
 import unittest
 
-from routes.workload import get_workload_summary, slot_duration_minutes
+from routes.workload import get_free_periods, get_workload_summary, slot_duration_minutes
 
 
 class WorkloadTests(unittest.TestCase):
@@ -84,6 +84,49 @@ class WorkloadTests(unittest.TestCase):
         summary = self.summary_by_name()
         self.assertEqual(summary["Asha"]["status"], "At limit")
         self.assertEqual(summary["Chitra"]["status"], "Over limit")
+
+    def test_free_periods_use_only_valid_slots_and_total_their_minutes(self):
+        # Monday has five valid slots. P6 and P7 must not be counted because
+        # college is over, and breaks/lunch are not timetable slots.
+        classes = [
+            {"day": "Monday", "slot": 1},
+            {"day": "Monday", "slot": 2},
+            {"day": "Tuesday", "slot": 1},
+            {"day": "Tuesday", "slot": 2},
+            {"day": "Tuesday", "slot": 3},
+            {"day": "Tuesday", "slot": 4},
+            {"day": "Tuesday", "slot": 5},
+            {"day": "Tuesday", "slot": 6},
+            {"day": "Tuesday", "slot": 7},
+            {"day": "Wednesday", "slot": 1},
+            {"day": "Wednesday", "slot": 2},
+            {"day": "Wednesday", "slot": 3},
+            {"day": "Wednesday", "slot": 4},
+            {"day": "Wednesday", "slot": 5},
+            {"day": "Thursday", "slot": 1},
+            {"day": "Thursday", "slot": 2},
+            {"day": "Thursday", "slot": 3},
+            {"day": "Thursday", "slot": 4},
+            {"day": "Thursday", "slot": 5},
+            {"day": "Thursday", "slot": 6},
+            {"day": "Thursday", "slot": 7},
+            {"day": "Friday", "slot": 1},
+            {"day": "Friday", "slot": 2},
+            {"day": "Friday", "slot": 3},
+            {"day": "Friday", "slot": 4},
+            {"day": "Friday", "slot": 5},
+            {"day": "Friday", "slot": 6},
+            {"day": "Friday", "slot": 7},
+        ]
+
+        free_periods, free_minutes = get_free_periods(classes)
+
+        self.assertEqual([item["slot"] for item in free_periods["Monday"]], [3, 4, 5])
+        self.assertNotIn(6, [item["slot"] for item in free_periods["Monday"]])
+        self.assertNotIn(7, [item["slot"] for item in free_periods["Monday"]])
+        self.assertEqual(free_periods["Tuesday"], [])
+        self.assertEqual(free_minutes, 150)
+        self.assertEqual(free_minutes / 60, 2.5)
 
 
 if __name__ == "__main__":

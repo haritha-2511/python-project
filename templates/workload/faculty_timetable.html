@@ -17,6 +17,8 @@
       <div class="col-sm-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Teaching minutes</div><div class="fs-4 fw-bold">{{ workload.minutes }}</div></div></div></div>
       <div class="col-sm-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Teaching hours</div><div class="fs-4 fw-bold">{{ '%.2f'|format(workload.hours) }}</div></div></div></div>
       <div class="col-sm-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Period limit</div><div class="fs-4 fw-bold">{{ workload.periods }} / {{ faculty.max_periods }}</div><span class="small">{{ workload.status }}</span></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="card h-100 border-success"><div class="card-body"><div class="text-muted small">Free minutes</div><div class="fs-4 fw-bold text-success">{{ free_minutes }}</div></div></div></div>
+      <div class="col-sm-6 col-lg-3"><div class="card h-100 border-success"><div class="card-body"><div class="text-muted small">Free hours</div><div class="fs-4 fw-bold text-success">{{ '%.2f'|format(free_hours) }}</div></div></div></div>
     </div>
 
     <div class="card shadow-sm">
@@ -56,6 +58,27 @@
         </table>
       </div>
     </div>
+
+    <section class="card shadow-sm mt-4">
+      <div class="card-header bg-white"><strong>Free periods by weekday</strong></div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% for day in days %}
+          <div class="col-md">
+            <h2 class="h6">{{ day }}</h2>
+            {% if free_periods[day] %}
+              {% for item in free_periods[day] %}
+              <span class="badge text-bg-success me-1 mb-1">P{{ item.slot }} · {{ item.timing }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="text-muted small">No free teaching periods</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <p class="text-muted small mb-0 mt-3">Breaks, lunch, and periods after college closes are not included.</p>
+      </div>
+    </section>
   </main>
 </body>
 </html>
