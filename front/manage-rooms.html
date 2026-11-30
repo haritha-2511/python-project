@@ -57,27 +57,17 @@
 
   <main class="content">
     <div class="page-actions">
-      <input class="form-control w-auto" placeholder="Search rooms...">
-      <button class="btn btn-outline-secondary" onclick="callBackend('GET /api/rooms?search=...', 'Search rooms by name')"><i class="bi bi-search"></i></button>
-      <button class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Add room</button>
+      <input class="form-control w-auto" id="searchBox" placeholder="Search rooms...">
+      <button class="btn btn-outline-secondary" id="searchBtn"><i class="bi bi-search"></i></button>
+      <button class="btn btn-primary ms-auto" id="addBtn"><i class="bi bi-plus-lg me-1"></i>Add room</button>
     </div>
 
-    <!-- Sample rows. BACKEND: GET /api/rooms sends the real list. -->
+    <!-- Room list. js/rooms.js fills it from GET /api/rooms -->
     <div class="card">
       <div class="table-responsive">
         <table class="table align-middle mb-0">
           <thead><tr><th>Room</th><th>Type</th><th>Capacity</th><th>Building</th><th></th></tr></thead>
-          <tbody>
-            <tr><td><b>A-101</b></td><td>Classroom</td><td>60</td><td>Block A</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/rooms/R1', 'Delete room A-101')"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td><b>B-201</b></td><td>Classroom</td><td>70</td><td>Block B</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/rooms/R3', 'Delete room B-201')"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td><b>Lab-1</b></td><td>Lab</td><td>40</td><td>Block C</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/rooms/R4', 'Delete room Lab-1')"><i class="bi bi-trash"></i></button></td></tr>
-          </tbody>
+          <tbody id="rows"><tr><td colspan="5" class="text-center text-muted py-4">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -89,13 +79,19 @@
           <div class="modal-header"><h6 class="modal-title">Room details</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
           <div class="modal-body">
             <label class="form-label">Room name</label><input class="form-control mb-3" name="name" placeholder="A-101">
-            <label class="form-label">Type</label><select class="form-select mb-3" name="type"><option>Classroom</option><option>Lab</option></select>
+            <label class="form-label">Type</label><select class="form-select mb-3" name="type" id="typeSelect"><option>Classroom</option><option>Lab</option></select>
+            <!-- only for labs: which lab subjects can use this room -->
+            <div class="d-none" id="usesBox">
+              <label class="form-label">Lab used for</label>
+              <select class="form-select" name="labUses" multiple size="5"></select>
+              <div class="form-text mb-3">Hold Ctrl to choose more than one.</div>
+            </div>
             <label class="form-label">Capacity</label><input class="form-control mb-3" name="capacity" type="number" value="60">
             <label class="form-label">Building</label><input class="form-control" name="building" placeholder="Block A">
           </div>
           <div class="modal-footer">
             <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-            <button class="btn btn-primary" data-bs-dismiss="modal" onclick="callBackend('POST /api/rooms  (edit: PUT /api/rooms/&lt;id&gt;)', 'Save room: name, type, capacity, building')">Save</button>
+            <button class="btn btn-primary" id="saveBtn">Save</button>
           </div>
         </div>
       </div>
@@ -107,5 +103,7 @@
 <!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/crud.js"></script>
+<script src="js/rooms.js"></script>
 </body>
 </html>

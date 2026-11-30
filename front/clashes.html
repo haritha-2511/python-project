@@ -56,36 +56,31 @@
   </header>
 
   <main class="content">
-    <!-- BACKEND: GET /api/clashes finds all double bookings and sends them here -->
+    <!-- js/clashes.js fills this page from GET /api/clashes -->
     <div class="row g-3 mb-3">
-      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-danger"><i class="bi bi-person-badge"></i></div><div><div class="value">1</div><div class="label">Faculty clashes</div></div></div></div>
-      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-danger"><i class="bi bi-door-open"></i></div><div><div class="value">0</div><div class="label">Room clashes</div></div></div></div>
-      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-danger"><i class="bi bi-people"></i></div><div><div class="value">0</div><div class="label">Section clashes</div></div></div></div>
-      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-warning"><i class="bi bi-exclamation-triangle"></i></div><div><div class="value">1</div><div class="label">Warnings</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-danger"><i class="bi bi-person-badge"></i></div><div><div class="value" id="statFaculty">-</div><div class="label">Faculty clashes</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-danger"><i class="bi bi-door-open"></i></div><div><div class="value" id="statRoom">-</div><div class="label">Room clashes</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-danger"><i class="bi bi-people"></i></div><div><div class="value" id="statSection">-</div><div class="label">Section clashes</div></div></div></div>
+      <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-warning"><i class="bi bi-exclamation-triangle"></i></div><div><div class="value" id="statWarnings">-</div><div class="label">Warnings</div></div></div></div>
     </div>
 
     <div class="card mb-3">
       <div class="card-header d-flex">
         Clashes (double bookings)
-        <button class="btn btn-sm btn-outline-primary ms-auto no-print" onclick="callBackend('GET /api/clashes', 'Check the whole timetable again for clashes')"><i class="bi bi-arrow-repeat"></i> Re-check</button>
+        <button class="btn btn-sm btn-outline-primary ms-auto no-print" id="recheckBtn"><i class="bi bi-arrow-repeat"></i> Re-check</button>
         <button class="btn btn-sm btn-outline-secondary ms-2 no-print" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
       </div>
       <div class="table-responsive">
         <table class="table align-middle mb-0">
           <thead><tr><th>Type</th><th>Day</th><th>Period</th><th>Details</th><th></th></tr></thead>
-          <tbody>
-            <tr><td><span class="badge text-bg-danger">Faculty</span></td><td>Monday</td><td>P2</td><td>Mr. Arun Kumar is booked for CSE-A (A-101) and CSE-B (A-102)</td>
-              <td><a href="timetable.html" class="btn btn-sm btn-light">Fix</a></td></tr>
-          </tbody>
+          <tbody id="clashRows"><tr><td colspan="5" class="text-center text-muted py-4">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">Warnings</div>
-      <div class="card-body">
-        <div class="warn-item"><b>Overload</b> - Mr. Arun Kumar has 17 hrs (max 16)</div>
-      </div>
+      <div class="card-body" id="warningList"></div>
     </div>
 
   </main>
@@ -94,5 +89,6 @@
 <!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/clashes.js"></script>
 </body>
 </html>

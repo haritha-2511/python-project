@@ -57,28 +57,16 @@
 
   <main class="content">
     <div class="page-actions no-print">
-      <select class="form-select w-auto"><option>All section timetables</option><option>All faculty timetables</option><option>All room timetables</option></select>
-      <button class="btn btn-outline-primary" onclick="callBackend('GET /api/reports?type=sections', 'Get all timetables of the chosen type for printing')">Generate</button>
+      <select class="form-select w-auto" id="reportType"><option value="sections">All section timetables</option><option value="faculty">All faculty timetables</option><option value="rooms">All room timetables</option></select>
+      <button class="btn btn-outline-primary" id="generateBtn">Generate</button>
       <div class="ms-auto d-flex gap-2">
-        <button class="btn btn-outline-secondary" onclick="callBackend('GET /api/reports/csv?type=sections', 'Download all timetables as CSV')"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>
+        <button class="btn btn-outline-secondary" id="csvBtn"><i class="bi bi-filetype-csv me-1"></i>Export CSV</button>
         <button class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print / Save as PDF</button>
       </div>
     </div>
 
-    <!-- One card per timetable. Sample: CSE-B -->
-    <div class="card mb-3">
-      <div class="card-header">Section CSE-B · 2026-27 (Odd Semester)</div>
-      <div class="card-body table-responsive">
-        <table class="table table-bordered text-center small mb-0">
-          <thead><tr><th>Day</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th></tr></thead>
-          <tr><td><b>Mon</b></td><td>EN101</td><td>MA101</td><td>CS101</td><td>-</td><td>-</td><td>-</td></tr>
-          <tr><td><b>Tue</b></td><td>EE101</td><td>MA101</td><td>-</td><td>CS101</td><td>-</td><td>-</td></tr>
-          <tr><td><b>Wed</b></td><td>-</td><td>-</td><td>CS102</td><td>CS102</td><td>-</td><td>-</td></tr>
-          <tr><td><b>Thu</b></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-          <tr><td><b>Fri</b></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-        </table>
-      </div>
-    </div>
+    <!-- One card per timetable. js/reports.js fills it from GET /api/reports -->
+    <div id="reportCards"><div class="text-muted">Loading...</div></div>
 
   </main>
 </div>
@@ -86,5 +74,6 @@
 <!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/reports.js"></script>
 </body>
 </html>

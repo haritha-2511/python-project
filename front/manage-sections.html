@@ -57,27 +57,17 @@
 
   <main class="content">
     <div class="page-actions">
-      <input class="form-control w-auto" placeholder="Search sections...">
-      <button class="btn btn-outline-secondary" onclick="callBackend('GET /api/sections?search=...', 'Search sections by name')"><i class="bi bi-search"></i></button>
-      <button class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Add section</button>
+      <input class="form-control w-auto" id="searchBox" placeholder="Search sections...">
+      <button class="btn btn-outline-secondary" id="searchBtn"><i class="bi bi-search"></i></button>
+      <button class="btn btn-primary ms-auto" id="addBtn"><i class="bi bi-plus-lg me-1"></i>Add section</button>
     </div>
 
-    <!-- Sample rows. BACKEND: GET /api/sections sends the real list. -->
+    <!-- Section list. js/sections.js fills it from GET /api/sections -->
     <div class="card">
       <div class="table-responsive">
         <table class="table align-middle mb-0">
-          <thead><tr><th>Section</th><th>Department</th><th>Year</th><th>Strength</th><th></th></tr></thead>
-          <tbody>
-            <tr><td><b>CSE-A</b></td><td>CSE</td><td>1</td><td>58</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/sections/C1', 'Delete section CSE-A')"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td><b>CSE-B</b></td><td>CSE</td><td>1</td><td>55</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/sections/C2', 'Delete section CSE-B')"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td><b>ECE-A</b></td><td>ECE</td><td>1</td><td>50</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/sections/C4', 'Delete section ECE-A')"><i class="bi bi-trash"></i></button></td></tr>
-          </tbody>
+          <thead><tr><th>Section</th><th>Department</th><th>Year</th><th>Strength</th><th>Classroom</th><th>Subjects</th><th></th></tr></thead>
+          <tbody id="rows"><tr><td colspan="7" class="text-center text-muted py-4">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -89,13 +79,17 @@
           <div class="modal-header"><h6 class="modal-title">Section details</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
           <div class="modal-body">
             <label class="form-label">Section name</label><input class="form-control mb-3" name="name" placeholder="CSE-A">
-            <label class="form-label">Department</label><select class="form-select mb-3" name="department"><option>CSE</option><option>ECE</option></select>
+            <label class="form-label">Department</label><select class="form-select mb-3" name="department"></select>
             <label class="form-label">Year</label><select class="form-select mb-3" name="year"><option>1</option><option>2</option><option>3</option><option>4</option></select>
-            <label class="form-label">Number of students</label><input class="form-control" name="strength" type="number" value="60">
+            <label class="form-label">Number of students</label><input class="form-control mb-3" name="strength" type="number" value="60">
+            <label class="form-label">Classroom</label><select class="form-select mb-3" name="homeRoomId"></select>
+            <label class="form-label">Subjects studied</label>
+            <select class="form-select" name="subjectIds" multiple size="6"></select>
+            <div class="form-text">Hold Ctrl to choose more than one. For a new section, leave empty to use the department's usual subjects.</div>
           </div>
           <div class="modal-footer">
             <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-            <button class="btn btn-primary" data-bs-dismiss="modal" onclick="callBackend('POST /api/sections  (edit: PUT /api/sections/&lt;id&gt;)', 'Save section: name, department, year, strength')">Save</button>
+            <button class="btn btn-primary" id="saveBtn">Save</button>
           </div>
         </div>
       </div>
@@ -107,5 +101,7 @@
 <!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/crud.js"></script>
+<script src="js/sections.js"></script>
 </body>
 </html>

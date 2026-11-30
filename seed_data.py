@@ -3,6 +3,7 @@ Member 2 - FIXED DATA for the college.
 Edit this file only if the fixed data (timings, rooms, subjects per section) changes.
 Subject codes are placeholders.
 """
+from werkzeug.security import generate_password_hash
 
 DEPARTMENTS = ["CSE", "IT", "ECE", "EEE", "Mechanical", "Science & Humanities"]
 
@@ -113,3 +114,17 @@ def seed_fixed_data(conn):
         for code in DEPT_SUBJECTS[dept]:
             conn.execute("INSERT INTO section_subjects (section_id, subject_id) VALUES (?,?)",
                          (cur.lastrowid, subject_id[code]))
+
+
+# Admin login shown on the login page (index.html).
+# Faculty and their logins are in the faculty_data folder.
+DEMO_ADMIN = ("admin", "admin123")
+
+
+def seed_demo_users(conn):
+    """Create the admin login once (does nothing if an admin already exists)."""
+    if conn.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'").fetchone()[0]:
+        return
+    username, password = DEMO_ADMIN
+    conn.execute("INSERT INTO users (username, password_hash, role) VALUES (?, ?, 'admin')",
+                 (username, generate_password_hash(password)))

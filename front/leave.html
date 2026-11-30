@@ -63,35 +63,38 @@
           <div class="card-header"><i class="bi bi-person-x me-1"></i>Mark staff leave</div>
           <div class="card-body">
             <label class="form-label">Faculty</label>
-            <select class="form-select mb-3" name="facultyId"><option>Ms. Priya Venkatesh</option><option>Mr. Arun Kumar</option><option>Dr. Anitha Raman</option></select>
+            <select class="form-select mb-3" name="facultyId" id="leaveFaculty"></select>
             <label class="form-label">Date</label>
-            <input class="form-control mb-3" type="date" name="date">
+            <input class="form-control mb-3" type="date" name="date" id="leaveDate">
             <label class="form-label">Reason</label>
-            <select class="form-select mb-3" name="reason"><option>Sick leave</option><option>Casual leave</option><option>On duty</option></select>
-            <button class="btn btn-outline-primary w-100 mb-2" onclick="callBackend('GET /api/substitutes?facultyId=F3&amp;date=...', 'Find free faculty for each class missed on that day')"><i class="bi bi-search me-1"></i>Find substitutes</button>
-            <button class="btn btn-primary w-100" onclick="callBackend('POST /api/leaves', 'Save leave: facultyId, date, reason, substitutes')"><i class="bi bi-save me-1"></i>Save leave</button>
+            <select class="form-select mb-3" name="reason" id="leaveReason"><option>Sick leave</option><option>Casual leave</option><option>On duty</option></select>
+            <button class="btn btn-outline-primary w-100 mb-2" id="findBtn"><i class="bi bi-search me-1"></i>Find substitutes</button>
+            <button class="btn btn-primary w-100" id="saveBtn"><i class="bi bi-save me-1"></i>Save leave</button>
           </div>
         </div>
       </div>
 
       <div class="col-lg-7">
-        <!-- Substitute suggestions (sample). Backend sends free faculty for each period. -->
+        <!-- Substitute suggestions: free faculty for each period (GET /api/substitutes) -->
         <div class="card mb-3">
-          <div class="card-header">Classes to cover &amp; substitutes</div>
+          <div class="card-header" id="subTitle">Classes to cover &amp; substitutes</div>
           <table class="table align-middle mb-0">
             <thead><tr><th>Period</th><th>Class</th><th>Substitute</th></tr></thead>
-            <tr><td>P1</td><td>CS101 · CSE-A</td><td><select class="form-select form-select-sm"><option>Dr. Karthik (free)</option><option>Dr. Anitha (free)</option></select></td></tr>
-            <tr><td>P5</td><td>CS102 · CSE-A</td><td><select class="form-select form-select-sm"><option>Dr. Anitha (free)</option></select></td></tr>
+            <tbody id="subRows"><tr><td colspan="3" class="text-center text-muted py-4">Choose a faculty and a date, then press "Find substitutes".</td></tr></tbody>
           </table>
+          <!-- shown when arranging cover for leave that is already saved -->
+          <div class="card-footer bg-white d-none" id="coverFooter">
+            <button class="btn btn-light" id="cancelCoverBtn">Close</button>
+            <button class="btn btn-primary float-end" id="saveCoverBtn"><i class="bi bi-save me-1"></i>Save cover</button>
+          </div>
         </div>
 
-        <!-- Leave history. BACKEND: GET /api/leaves -->
+        <!-- Leave history (GET /api/leaves) -->
         <div class="card">
           <div class="card-header">Recent leave</div>
           <table class="table align-middle mb-0">
-            <thead><tr><th>Faculty</th><th>Date</th><th>Reason</th><th></th></tr></thead>
-            <tr><td>Ms. Divya Srinivasan</td><td>25-11-2026</td><td><span class="badge bg-soft-warning">Casual leave</span></td>
-              <td><button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/leaves/A1', 'Cancel this leave')"><i class="bi bi-x-lg"></i></button></td></tr>
+            <thead><tr><th>Faculty</th><th>Date</th><th>Reason</th><th>Substitutes</th><th></th></tr></thead>
+            <tbody id="leaveRows"><tr><td colspan="5" class="text-center text-muted py-4">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -103,5 +106,6 @@
 <!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/leave.js"></script>
 </body>
 </html>

@@ -57,9 +57,9 @@
 
   <main class="content">
     <div class="page-actions">
-      <input class="form-control w-auto" placeholder="Search subjects...">
-      <button class="btn btn-outline-secondary" onclick="callBackend('GET /api/subjects?search=...', 'Search subjects by code or name')"><i class="bi bi-search"></i></button>
-      <button class="btn btn-primary ms-auto" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-plus-lg me-1"></i>Add subject</button>
+      <input class="form-control w-auto" id="searchBox" placeholder="Search subjects...">
+      <button class="btn btn-outline-secondary" id="searchBtn"><i class="bi bi-search"></i></button>
+      <button class="btn btn-primary ms-auto" id="addBtn"><i class="bi bi-plus-lg me-1"></i>Add subject</button>
     </div>
 
     <!-- Sample rows. BACKEND: GET /api/subjects sends the real list. -->
@@ -67,17 +67,7 @@
       <div class="table-responsive">
         <table class="table align-middle mb-0">
           <thead><tr><th>Code</th><th>Subject name</th><th>Type</th><th>Hours / week</th><th>Department</th><th></th></tr></thead>
-          <tbody>
-            <tr><td><b>CS101</b></td><td>Programming in Python</td><td><span class="badge bg-soft-primary">Theory</span></td><td>4</td><td>CSE</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/subjects/S1', 'Delete CS101')"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td><b>CS102</b></td><td>Python Lab</td><td><span class="badge bg-soft-success">Lab</span></td><td>2</td><td>CSE</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/subjects/S2', 'Delete CS102')"><i class="bi bi-trash"></i></button></td></tr>
-            <tr><td><b>MA101</b></td><td>Mathematics I</td><td><span class="badge bg-soft-primary">Theory</span></td><td>4</td><td>Maths</td>
-              <td class="text-end"><button class="btn btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#addModal"><i class="bi bi-pencil"></i></button>
-              <button class="btn btn-sm btn-light text-danger" onclick="callBackend('DELETE /api/subjects/S4', 'Delete MA101')"><i class="bi bi-trash"></i></button></td></tr>
-          </tbody>
+          <tbody id="rows"><tr><td colspan="6" class="text-center text-muted py-4">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -90,13 +80,20 @@
           <div class="modal-body">
             <label class="form-label">Subject code</label><input class="form-control mb-3" name="code" placeholder="CS101">
             <label class="form-label">Subject name</label><input class="form-control mb-3" name="name">
-            <label class="form-label">Type</label><select class="form-select mb-3" name="type"><option>Theory</option><option>Lab</option></select>
-            <label class="form-label">Hours per week</label><input class="form-control mb-3" name="hoursPerWeek" type="number" value="3">
-            <label class="form-label">Department</label><select class="form-select" name="department"><option>CSE</option><option>ECE</option><option>Maths</option><option>English</option></select>
+            <label class="form-label">Type</label><select class="form-select mb-3" name="type" id="typeSelect"><option>Theory</option><option>Lab</option><option>Theory + Lab</option></select>
+            <div id="hoursBox"><label class="form-label">Hours per week</label><input class="form-control mb-3" name="hoursPerWeek" type="number" value="3"></div>
+            <!-- only for "Theory + Lab" -->
+            <div class="row g-2 d-none" id="splitBox">
+              <div class="col"><label class="form-label">Theory hours</label><input class="form-control mb-3" name="theoryPeriods" type="number" value="2"></div>
+              <div class="col"><label class="form-label">Lab hours</label><input class="form-control mb-3" name="labPeriods" type="number" value="2"></div>
+            </div>
+            <!-- only when the subject has lab hours -->
+            <div class="d-none" id="labBox"><label class="form-label">Lab held in</label><select class="form-select mb-3" name="labType"></select></div>
+            <label class="form-label">Department</label><select class="form-select" name="department"></select>
           </div>
           <div class="modal-footer">
             <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-            <button class="btn btn-primary" data-bs-dismiss="modal" onclick="callBackend('POST /api/subjects  (edit: PUT /api/subjects/&lt;id&gt;)', 'Save subject: code, name, type, hoursPerWeek, department')">Save</button>
+            <button class="btn btn-primary" id="saveBtn">Save</button>
           </div>
         </div>
       </div>
@@ -108,5 +105,7 @@
 <!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/crud.js"></script>
+<script src="js/subjects.js"></script>
 </body>
 </html>

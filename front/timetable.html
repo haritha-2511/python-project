@@ -56,13 +56,21 @@
   </header>
 
   <main class="content">
-    <!-- Choose which timetable to see -->
+    <!-- Choose which timetable to see. js/timetable.js fills the lists. -->
     <div class="page-actions no-print">
-      <select class="form-select w-auto"><option>View by Section</option><option>View by Faculty</option><option>View by Room</option></select>
-      <select class="form-select w-auto"><option>CSE-A</option><option>CSE-B</option><option>ECE-A</option></select>
-      <button class="btn btn-outline-primary" onclick="callBackend('GET /api/timetable?section=CSE-A', 'Load the timetable for the selected section / faculty / room')">Load</button>
+      <select class="form-select w-auto" id="viewBy"><option value="section">View by Section</option><option value="faculty">View by Faculty</option><option value="room">View by Room</option></select>
+      <select class="form-select w-auto" id="viewItem"></select>
+      <button class="btn btn-outline-primary" id="loadBtn">Load</button>
+      <!-- A real week shows staff leave and cover. Empty date = the weekly pattern. -->
+      <div class="input-group w-auto" title="Show a real week with staff leave and cover">
+        <button class="btn btn-outline-secondary" id="prevWeek" title="Previous week"><i class="bi bi-chevron-left"></i></button>
+        <input type="date" class="form-control" id="weekDate">
+        <button class="btn btn-outline-secondary" id="nextWeek" title="Next week"><i class="bi bi-chevron-right"></i></button>
+      </div>
+      <button class="btn btn-outline-secondary" id="patternBtn" title="Show the timetable without dates">Weekly pattern</button>
       <div class="ms-auto d-flex gap-2">
-        <button class="btn btn-outline-secondary" onclick="callBackend('GET /api/timetable/csv?section=CSE-A', 'Download timetable as CSV file')"><i class="bi bi-filetype-csv me-1"></i>CSV</button>
+        <button class="btn btn-primary" id="generateBtn" title="Allocate faculty and build the whole timetable automatically"><i class="bi bi-magic me-1"></i>Generate timetable</button>
+        <button class="btn btn-outline-secondary" id="csvBtn"><i class="bi bi-filetype-csv me-1"></i>CSV</button>
         <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
       </div>
     </div>
@@ -71,50 +79,20 @@
       <!-- The weekly grid. Click any cell to open the pop-up form. -->
       <div class="col-xl-9">
         <div class="card">
-          <div class="card-header">Timetable - CSE-A</div>
+          <div class="card-header" id="gridTitle">Timetable</div>
           <div class="card-body p-2 table-responsive">
-            <!-- Sample data. BACKEND: GET /api/timetable?section=CSE-A
-                 "filled" = class booked, "clash" = red clash, empty = free -->
-            <table class="tt-grid">
-              <tr><th></th><th>P1<small>09:00</small></th><th>P2<small>09:50</small></th><th>P3<small>10:55</small></th><th>P4<small>11:45</small></th><th>P5<small>13:30</small></th><th>P6<small>14:20</small></th></tr>
-              <tr><td class="day">Mon</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>CS101</b>Ms. Priya<br>A-101</td>
-                <td class="clash" data-bs-toggle="modal" data-bs-target="#slotModal"><b>MA101</b>Mr. Arun<br>A-101 ⚠</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>EE101</b>Dr. Lakshmi<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>CS102</b>Ms. Priya<br>Lab-1</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>CS102</b>Ms. Priya<br>Lab-1</td></tr>
-              <tr><td class="day">Tue</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>EN101</b>Ms. Divya<br>A-101</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>CS101</b>Ms. Priya<br>A-101</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>MA101</b>Mr. Arun<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td></tr>
-              <tr><td class="day">Wed</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>MA101</b>Mr. Arun<br>A-101</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>EE101</b>Dr. Lakshmi<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>CS101</b>Ms. Priya<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td></tr>
-              <tr><td class="day">Thu</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>EN101</b>Ms. Divya<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td></tr>
-              <tr><td class="day">Fri</td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>CS101</b>Ms. Priya<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td class="filled" data-bs-toggle="modal" data-bs-target="#slotModal"><b>MA101</b>Mr. Arun<br>A-101</td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td>
-                <td data-bs-toggle="modal" data-bs-target="#slotModal"></td></tr>
-            </table>
+            <!-- "filled" = class booked, "clash" = red clash, empty = free -->
+            <table class="tt-grid" id="grid"><tr><td class="day">Loading...</td></tr></table>
           </div>
-          <div class="card-footer bg-white small text-muted no-print"><i class="bi bi-hand-index me-1"></i>Click an empty cell to add a class, or a class to edit / remove it. Clashing classes are shown in red.</div>
+          <div class="card-footer bg-white small text-muted no-print">
+            <i class="bi bi-hand-index me-1"></i>Click an empty cell to add a class, or a class to edit / remove it in the weekly pattern. Clashing classes are shown in red.
+            <div id="weekLegend" class="mt-1 d-none">
+              <span class="legend-box" style="background:#fffbeb;border-left:3px solid #d97706"></span>On leave, covered
+              <span class="legend-box" style="background:#fef2f2;border:1px dashed #dc2626"></span>On leave, needs cover
+              <span class="legend-box" style="background:#ecfeff;border-left:3px solid #0891b2"></span>Covering for someone
+              · Arrange cover on the <a href="leave.html">Staff Leave</a> page.
+            </div>
+          </div>
         </div>
       </div>
 
@@ -122,15 +100,11 @@
       <div class="col-xl-3 no-print">
         <div class="card mb-3">
           <div class="card-header"><i class="bi bi-exclamation-octagon me-1"></i>Clashes</div>
-          <div class="card-body"><div class="clash-item">Mr. Arun Kumar is in CSE-A and CSE-B on Mon P2</div></div>
+          <div class="card-body" id="clashPanel"></div>
         </div>
         <div class="card">
           <div class="card-header"><i class="bi bi-list-check me-1"></i>Subject hours (assigned / required)</div>
-          <div class="card-body small">
-            CS101 <span class="float-end">4 / 4</span><div class="progress mb-2"><div class="progress-bar bg-success" style="width:100%"></div></div>
-            MA101 <span class="float-end">4 / 4</span><div class="progress mb-2"><div class="progress-bar bg-success" style="width:100%"></div></div>
-            EN101 <span class="float-end">2 / 3</span><div class="progress"><div class="progress-bar bg-warning" style="width:66%"></div></div>
-          </div>
+          <div class="card-body small" id="hoursPanel"></div>
         </div>
       </div>
     </div>
@@ -139,21 +113,23 @@
     <div class="modal fade" id="slotModal">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header"><h6 class="modal-title">Class slot</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
-          <div class="modal-body">
+          <div class="modal-header"><h6 class="modal-title" id="slotTitle">Class slot</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body" id="slotForm">
+            <label class="form-label">Section</label>
+            <select class="form-select mb-3" name="sectionId"></select>
             <label class="form-label">Subject</label>
-            <select class="form-select mb-3" name="subjectId"><option>CS101 - Programming in Python</option><option>MA101 - Mathematics I</option><option>EN101 - Technical English</option></select>
+            <select class="form-select mb-3" name="subjectId"></select>
             <label class="form-label">Faculty</label>
-            <select class="form-select mb-3" name="facultyId"><option>Ms. Priya Venkatesh (12 hrs)</option><option>Mr. Arun Kumar (17 hrs)</option><option>Ms. Divya Srinivasan (8 hrs)</option></select>
+            <select class="form-select mb-3" name="facultyId"></select>
             <label class="form-label">Room</label>
-            <select class="form-select mb-3" name="roomId"><option>A-101</option><option>B-201</option><option>Lab-1</option></select>
-            <!-- The backend checks for clashes and sends back a message to show here -->
-            <div class="ok-item"><i class="bi bi-info-circle me-1"></i>Clash check will be done by the backend when you click Save.</div>
+            <select class="form-select mb-3" name="roomId"></select>
+            <!-- The backend checks for clashes when you click Save -->
+            <div class="ok-item"><i class="bi bi-info-circle me-1"></i>Clash check is done when you click Save.</div>
           </div>
           <div class="modal-footer">
-            <button class="btn btn-outline-danger me-auto" data-bs-dismiss="modal" onclick="callBackend('DELETE /api/timetable/&lt;slotId&gt;', 'Remove this class from the timetable')"><i class="bi bi-trash me-1"></i>Remove</button>
+            <button class="btn btn-outline-danger me-auto" id="removeBtn"><i class="bi bi-trash me-1"></i>Remove</button>
             <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-            <button class="btn btn-primary" data-bs-dismiss="modal" onclick="callBackend('POST /api/timetable', 'Save class (sectionId, day, period, subjectId, facultyId, roomId). Backend checks room / faculty / section clash first.')">Save</button>
+            <button class="btn btn-primary" id="saveBtn">Save</button>
           </div>
         </div>
       </div>
@@ -162,8 +138,9 @@
   </main>
 </div>
 
-<!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
+<!-- Bootstrap JS (makes modals and tabs work) + our small JS files -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/timetable.js"></script>
 </body>
 </html>

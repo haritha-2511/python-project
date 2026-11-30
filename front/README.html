@@ -36,7 +36,8 @@
     <tr><td><code>reports.html</code></td><td>Print all timetables</td></tr>
     <tr><td><code>faculty-dashboard.html</code></td><td>Faculty login page with 4 tabs: Dashboard, My Timetable, My Workload, Apply Leave</td></tr>
     <tr><td><code>css/style.css</code></td><td>Our colours and layout (sidebar, cards, grid, login)</td></tr>
-    <tr><td><code>js/app.js</code></td><td>The only JS file. 3 small functions</td></tr>
+    <tr><td><code>js/app.js</code></td><td>Shared helpers: <code>api()</code> to call the backend, pop-up messages, login / logout, timetable table</td></tr>
+    <tr><td><code>js/&lt;page&gt;.js</code></td><td>One small file per page (e.g. <code>js/faculty.js</code>) that loads and saves that page's data. <code>js/crud.js</code> is shared by the four Manage pages.</td></tr>
   </table>
 
   <h5>Every page has the same 3 parts</h5>
@@ -56,11 +57,12 @@
     <li><code>mb-3</code> = margin bottom, <code>me-1</code> = margin right, <code>d-none</code> = hide, <code>ms-auto</code> = push to the right.</li>
   </ul>
 
-  <h5>How the "backend" buttons work</h5>
-  <p>Any button that needs the server has:</p>
-  <pre>&lt;button onclick="callBackend('POST /api/faculty', 'Save new faculty')"&gt;Save&lt;/button&gt;</pre>
-  <p><code>callBackend()</code> (in <code>js/app.js</code>) shows a dark pop-up in the bottom right: <b>"Backend will be called here"</b> + the API name. It also prints it in the browser console (F12). All tables currently show <b>sample data</b> typed directly in the HTML.</p>
-  <p>Form inputs have a <code>name="..."</code>. That name is the exact field name the backend will receive (for example <code>name="maxHours"</code>).</p>
+  <h5>How the pages talk to the backend</h5>
+  <p>The pages are served by the Flask app (<code>python app.py</code>, then open <code>http://localhost:5000</code>). Each page's JS file calls the JSON API, for example:</p>
+  <pre>var faculty = await api("GET", "/api/faculty");
+await api("POST", "/api/faculty", {name: "...", maxHours: 16});</pre>
+  <p>Success and error messages appear in the dark pop-up in the bottom right. All tables show <b>real data</b> from the database. The full API list is in <code>API.md</code> in the project folder.</p>
+  <p>Form inputs have a <code>name="..."</code>. That name is the exact field name the backend receives (for example <code>name="maxHours"</code>).</p>
 
   <h5>Demo login</h5>
   <p>Admin: <code>admin</code> / <code>admin123</code> · Faculty: <code>priya@college.edu</code> / <code>faculty123</code></p>
@@ -87,7 +89,7 @@
 
   <!-- ===================================================== -->
   <h2>Part 3 - Prompt for the backend team</h2>
-  <p>Copy this and paste it into Claude (or any AI) together with this project folder.</p>
+  <p>The original brief given to the backend team (kept for reference; the backend is now built).</p>
   <button class="btn btn-primary btn-sm mb-2" onclick="navigator.clipboard.writeText(document.getElementById('prompt').innerText); this.innerText='Copied!'">Copy prompt</button>
 <pre id="prompt">You are helping college students build the BACKEND for a "Timetable and Faculty Workload Management System" for an engineering university. The FRONTEND is already finished (plain HTML + CSS + Bootstrap 5 + one small file js/app.js). Do not change the look of any page.
 

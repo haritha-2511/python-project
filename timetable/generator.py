@@ -141,6 +141,12 @@ def generate_once(data, labs, theory):
     # then, for every class: one library period, then fill all free cells
     for section in get_sections(data):
         mine = [i for i in theory if i["section"] == section]
+        if not mine:
+            # only labs were allocated for this section, so there is no
+            # theory subject to fill free cells with
+            problems.append(section + " - no theory subject is allocated, "
+                            "free periods were left empty")
+            continue
         add_library(schedule, section, mine[0]["section_id"], mine[0]["rooms"][0])
         left = fill_empty_cells(schedule, section, mine)
         for day, period in left:

@@ -14,10 +14,11 @@ def save_timetable(schedule):
 
         conn.execute("DELETE FROM timetable")      # remove the old timetable
         for c in schedule:
+            # room_type is "Theory" or "Lab" (Library periods are "Theory")
             conn.execute(
-                "INSERT INTO timetable (day, slot, subject_id, faculty_id, room_id, section_id) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
+                "INSERT INTO timetable (day, slot, subject_id, faculty_id, room_id, section_id, slot_type) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (c["day"], c["period"], c["subject_id"], c["faculty_id"],
-                 room_ids.get(c["room"]), c["section_id"]))
+                 room_ids.get(c["room"]), c["section_id"], c["room_type"]))
         conn.commit()
     return len(schedule)
