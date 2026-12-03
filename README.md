@@ -5,7 +5,7 @@ project confirmed by asmitaa
 project confirmedd by atheetha
 project confirmed by bhima
 
-## Run locally...p
+## Run locally...pp
 
 ```
 python -m venv .venv
