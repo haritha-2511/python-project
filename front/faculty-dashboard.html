@@ -38,80 +38,81 @@
     <button class="btn btn-light d-lg-none" onclick="toggleMenu()"><i class="bi bi-list"></i></button>
     <div>
       <h1>Faculty Dashboard</h1>
-      <div class="small text-muted">Department of Computer Science &amp; Engineering</div>
+      <div class="small text-muted" id="deptName">&nbsp;</div>
     </div>
     <div class="ms-auto d-flex align-items-center gap-2">
-      <div class="text-end small"><b>Ms. Priya Venkatesh</b><br><span class="text-muted">Assistant Professor</span></div>
-      <div class="avatar">PV</div>
+      <div class="text-end small"><b>&nbsp;</b><br><span class="text-muted">&nbsp;</span></div>
+      <div class="avatar"></div>
     </div>
   </header>
 
   <main class="content">
-    <!-- 4 tabs on one page. The sidebar links show one "tab-pane" at a time. -->
+    <!-- 4 tabs on one page. The sidebar links show one "tab-pane" at a time.
+         js/faculty-dashboard.js fills them from /api/workload/<id>, /api/timetable?faculty=<id>, /api/leaves -->
     <div class="tab-content">
 
       <!-- ===== TAB 1: Dashboard ===== -->
       <div class="tab-pane fade show active" id="tabHome">
-        <h4 class="mb-3">Good morning, Ms. Priya 👋</h4>
-        <!-- BACKEND: GET /api/faculty/F3/summary -->
+        <h4 class="mb-3" id="greeting">Welcome 👋</h4>
         <div class="row g-3 mb-3">
-          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-primary"><i class="bi bi-clock-history"></i></div><div><div class="value">12</div><div class="label">Hrs / week</div></div></div></div>
-          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-success"><i class="bi bi-calendar-day"></i></div><div><div class="value">3</div><div class="label">Classes today</div></div></div></div>
-          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-info"><i class="bi bi-journal-bookmark"></i></div><div><div class="value">2</div><div class="label">Subjects</div></div></div></div>
-          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-warning"><i class="bi bi-cup-hot"></i></div><div><div class="value">18</div><div class="label">Free periods</div></div></div></div>
+          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-primary"><i class="bi bi-clock-history"></i></div><div><div class="value" id="statHours">-</div><div class="label">Hrs / week</div></div></div></div>
+          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-success"><i class="bi bi-calendar-day"></i></div><div><div class="value" id="statToday">-</div><div class="label">Classes today</div></div></div></div>
+          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-info"><i class="bi bi-journal-bookmark"></i></div><div><div class="value" id="statSubjects">-</div><div class="label">Subjects</div></div></div></div>
+          <div class="col-6 col-md-3"><div class="card stat-card h-100"><div class="icon bg-soft-warning"><i class="bi bi-cup-hot"></i></div><div><div class="value" id="statFree">-</div><div class="label">Free periods</div></div></div></div>
         </div>
         <div class="card">
-          <div class="card-header">Today's classes (Monday)</div>
-          <div class="card-body py-1">
-            <div class="class-item"><div class="slot">P1</div><div><b>CS101</b> · CSE-A<br><small class="text-muted">Room A-101 · 09:00 - 09:50</small></div></div>
-            <div class="class-item"><div class="slot">P5</div><div><b>CS102 Lab</b> · CSE-A<br><small class="text-muted">Lab-1 · 13:30 - 14:20</small></div></div>
-            <div class="class-item"><div class="slot">P6</div><div><b>CS102 Lab</b> · CSE-A<br><small class="text-muted">Lab-1 · 14:20 - 15:10</small></div></div>
-          </div>
+          <div class="card-header" id="todayTitle">Today's classes</div>
+          <div class="card-body py-1" id="todayList"><div class="text-muted small py-2">Loading...</div></div>
         </div>
       </div>
 
       <!-- ===== TAB 2: My timetable ===== -->
       <div class="tab-pane fade" id="tabTimetable">
-        <div class="page-actions no-print"><button class="btn btn-outline-secondary ms-auto" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button></div>
-        <!-- BACKEND: GET /api/timetable?faculty=F3 -->
-        <div class="card"><div class="card-body table-responsive">
-          <table class="table table-bordered text-center small mb-0">
-            <thead><tr><th>Day</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th></tr></thead>
-            <tr><td><b>Mon</b></td><td class="table-primary">CS101<br>CSE-A</td><td>-</td><td>-</td><td>-</td><td class="table-primary">CS102<br>Lab-1</td><td class="table-primary">CS102<br>Lab-1</td></tr>
-            <tr><td><b>Tue</b></td><td>-</td><td class="table-primary">CS101<br>CSE-A</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-            <tr><td><b>Wed</b></td><td>-</td><td>-</td><td>-</td><td class="table-primary">CS101<br>CSE-A</td><td>-</td><td>-</td></tr>
-            <tr><td><b>Thu</b></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-            <tr><td><b>Fri</b></td><td class="table-primary">CS101<br>CSE-A</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-          </table>
-        </div></div>
+        <div class="page-actions no-print align-items-center">
+          <!-- a real week: leave and cover classes are shown -->
+          <button class="btn btn-outline-secondary" id="prevWeek" title="Previous week"><i class="bi bi-chevron-left"></i></button>
+          <b id="weekLabel"></b>
+          <button class="btn btn-outline-secondary" id="nextWeek" title="Next week"><i class="bi bi-chevron-right"></i></button>
+          <button class="btn btn-outline-secondary ms-auto" id="csvBtn"><i class="bi bi-filetype-csv me-1"></i>CSV</button>
+          <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+        </div>
+        <div class="card"><div class="card-body table-responsive" id="myTimetable">Loading...</div></div>
       </div>
 
       <!-- ===== TAB 3: My workload ===== -->
       <div class="tab-pane fade" id="tabWorkload">
-        <!-- BACKEND: GET /api/workload/F3 -->
-        <div class="card mb-3"><div class="card-body">
-          <b>12 of 16 hours</b> used this week <span class="badge bg-soft-success ms-2">Optimal</span>
-          <div class="progress mt-2"><div class="progress-bar bg-success" style="width:75%"></div></div>
-        </div></div>
+        <div class="card mb-3"><div class="card-body" id="myWorkload">Loading...</div></div>
         <div class="card">
           <div class="card-header">Subject-wise hours</div>
           <table class="table mb-0">
             <thead><tr><th>Subject</th><th>Section</th><th class="text-end">Hrs / week</th></tr></thead>
-            <tr><td>CS101 Programming in Python</td><td>CSE-A</td><td class="text-end">4</td></tr>
-            <tr><td>CS102 Python Lab</td><td>CSE-A</td><td class="text-end">2</td></tr>
+            <tbody id="subjectRows"></tbody>
           </table>
         </div>
       </div>
 
       <!-- ===== TAB 4: Apply leave ===== -->
       <div class="tab-pane fade" id="tabLeave">
-        <div class="card" style="max-width:500px">
-          <div class="card-header"><i class="bi bi-person-x me-1"></i>Apply for leave</div>
-          <div class="card-body">
-            <label class="form-label">Date</label><input class="form-control mb-3" type="date" name="date">
-            <label class="form-label">Reason</label>
-            <select class="form-select mb-3" name="reason"><option>Sick leave</option><option>Casual leave</option><option>On duty</option></select>
-            <button class="btn btn-primary w-100" onclick="callBackend('POST /api/leaves', 'Faculty F3 applies leave: date, reason')"><i class="bi bi-send me-1"></i>Submit</button>
+        <div class="row g-3">
+          <div class="col-lg-5">
+            <div class="card">
+              <div class="card-header"><i class="bi bi-person-x me-1"></i>Apply for leave</div>
+              <div class="card-body">
+                <label class="form-label">Date</label><input class="form-control mb-3" type="date" name="date" id="leaveDate">
+                <label class="form-label">Reason</label>
+                <select class="form-select mb-3" name="reason" id="leaveReason"><option>Sick leave</option><option>Casual leave</option><option>On duty</option></select>
+                <button class="btn btn-primary w-100" id="leaveBtn"><i class="bi bi-send me-1"></i>Submit</button>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="card">
+              <div class="card-header">My leave</div>
+              <table class="table align-middle mb-0">
+                <thead><tr><th>Date</th><th>Reason</th><th>Substitutes</th><th></th></tr></thead>
+                <tbody id="myLeaves"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -121,8 +122,9 @@
   </main>
 </div>
 
-<!-- Bootstrap JS (makes modals and tabs work) + our small JS file -->
+<!-- Bootstrap JS (makes modals and tabs work) + our small JS files -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="js/app.js"></script>
+<script src="js/faculty-dashboard.js"></script>
 </body>
 </html>

@@ -102,6 +102,14 @@ body {
 .tt-grid td.filled { background: #eef2ff; border: none; border-left: 4px solid var(--brand); }
 .tt-grid td.clash  { background: #fee2e2; border: 2px solid #dc2626; }
 .tt-grid b { display: block; font-size: .8rem; }
+.tt-grid td.day small { display: block; font-weight: 400; color: #6b7280; }
+
+/* A real week: teacher on leave (covered = amber, not covered = red), cover duty = teal */
+.tt-grid td.leave-covered { background: #fffbeb; border: none; border-left: 4px solid #d97706; }
+.tt-grid td.leave-open    { background: #fef2f2; border: 2px dashed #dc2626; }
+.tt-grid td.cover-duty    { background: #ecfeff; border: none; border-left: 4px solid #0891b2; }
+.tag { display: inline-block; font-size: .68rem; font-weight: 600; padding: 0 .35rem; border-radius: 6px; margin-top: 2px; }
+.legend-box { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 .25rem 0 .75rem; }
 
 /* ---- 5. Login page ---- */
 .login-page { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timetable Builder - Timetable & Faculty Workload Management</title>
+  <!-- Bootstrap (ready-made styles) + Bootstrap Icons + our own CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- ================= SIDEBAR (same on every admin page) ================= -->
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="logo"><i class="bi bi-calendar2-check"></i></div>
+    <div>TimeTable Pro<small>Workload Manager</small></div>
+  </div>
+  <nav class="nav flex-column">
+    <div class="nav-section">Overview</div>
+    <a class="nav-link" href="admin-dashboard.html"><i class="bi bi-speedometer2"></i>Dashboard</a>
+    <div class="nav-section">Master Data</div>
+    <a class="nav-link" href="manage-faculty.html"><i class="bi bi-person-badge"></i>Faculty</a>
+    <a class="nav-link" href="manage-subjects.html"><i class="bi bi-journal-bookmark"></i>Subjects</a>
+    <a class="nav-link" href="manage-rooms.html"><i class="bi bi-door-open"></i>Rooms</a>
+    <a class="nav-link" href="manage-sections.html"><i class="bi bi-people"></i>Sections</a>
+    <a class="nav-link" href="settings.html"><i class="bi bi-clock"></i>Time Slots</a>
+    <div class="nav-section">Scheduling</div>
+    <a class="nav-link active" href="timetable.html"><i class="bi bi-calendar3-week"></i>Timetable Builder</a>
+    <a class="nav-link" href="clashes.html"><i class="bi bi-exclamation-octagon"></i>Clash Report</a>
+    <a class="nav-link" href="leave.html"><i class="bi bi-person-x"></i>Staff Leave</a>
+    <div class="nav-section">Reports</div>
+    <a class="nav-link" href="workload.html"><i class="bi bi-bar-chart-line"></i>Workload Summary</a>
+    <a class="nav-link" href="reports.html"><i class="bi bi-printer"></i>Timetable Reports</a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="text-white-50">2026-27 (Odd Semester)</div>
+    <a href="index.html" class="text-white text-decoration-none"><i class="bi bi-box-arrow-left me-1"></i>Logout</a>
+  </div>
+</aside>
+
+<!-- ================= MAIN AREA ================= -->
+<div class="main">
+  <header class="topbar">
+    <!-- menu button: only visible on mobile -->
+    <button class="btn btn-light d-lg-none" onclick="toggleMenu()"><i class="bi bi-list"></i></button>
+    <div>
+      <h1>Timetable Builder</h1>
+      <div class="small text-muted">Department of Computer Science &amp; Engineering</div>
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <div class="text-end small"><b>Administrator</b><br><span class="text-muted">Admin</span></div>
+      <div class="avatar">AD</div>
+    </div>
+  </header>
+
+  <main class="content">
+    <!-- Choose which timetable to see. js/timetable.js fills the lists. -->
+    <div class="page-actions no-print">
+      <select class="form-select w-auto" id="viewBy"><option value="section">View by Section</option><option value="faculty">View by Faculty</option><option value="room">View by Room</option></select>
+      <select class="form-select w-auto" id="viewItem"></select>
+      <button class="btn btn-outline-primary" id="loadBtn">Load</button>
+      <!-- A real week shows staff leave and cover. Empty date = the weekly pattern. -->
+      <div class="input-group w-auto" title="Show a real week with staff leave and cover">
+        <button class="btn btn-outline-secondary" id="prevWeek" title="Previous week"><i class="bi bi-chevron-left"></i></button>
+        <input type="date" class="form-control" id="weekDate">
+        <button class="btn btn-outline-secondary" id="nextWeek" title="Next week"><i class="bi bi-chevron-right"></i></button>
+      </div>
+      <button class="btn btn-outline-secondary" id="patternBtn" title="Show the timetable without dates">Weekly pattern</button>
+      <div class="ms-auto d-flex gap-2">
+        <button class="btn btn-primary" id="generateBtn" title="Allocate faculty and build the whole timetable automatically"><i class="bi bi-magic me-1"></i>Generate timetable</button>
+        <button class="btn btn-outline-secondary" id="csvBtn"><i class="bi bi-filetype-csv me-1"></i>CSV</button>
+        <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print</button>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- The weekly grid. Click any cell to open the pop-up form. -->
+      <div class="col-xl-9">
+        <div class="card">
+          <div class="card-header" id="gridTitle">Timetable</div>
+          <div class="card-body p-2 table-responsive">
+            <!-- "filled" = class booked, "clash" = red clash, empty = free -->
+            <table class="tt-grid" id="grid"><tr><td class="day">Loading...</td></tr></table>
+          </div>
+          <div class="card-footer bg-white small text-muted no-print">
+            <i class="bi bi-hand-index me-1"></i>Click an empty cell to add a class, or a class to edit / remove it in the weekly pattern. Clashing classes are shown in red.
+            <div id="weekLegend" class="mt-1 d-none">
+              <span class="legend-box" style="background:#fffbeb;border-left:3px solid #d97706"></span>On leave, covered
+              <span class="legend-box" style="background:#fef2f2;border:1px dashed #dc2626"></span>On leave, needs cover
+              <span class="legend-box" style="background:#ecfeff;border-left:3px solid #0891b2"></span>Covering for someone
+              · Arrange cover on the <a href="leave.html">Staff Leave</a> page.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side panels -->
+      <div class="col-xl-3 no-print">
+        <div class="card mb-3">
+          <div class="card-header"><i class="bi bi-exclamation-octagon me-1"></i>Clashes</div>
+          <div class="card-body" id="clashPanel"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><i class="bi bi-list-check me-1"></i>Subject hours (assigned / required)</div>
+          <div class="card-body small" id="hoursPanel"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Pop-up: add / edit one class ===== -->
+    <div class="modal fade" id="slotModal">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header"><h6 class="modal-title" id="slotTitle">Class slot</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body" id="slotForm">
+            <label class="form-label">Section</label>
+            <select class="form-select mb-3" name="sectionId"></select>
+            <label class="form-label">Subject</label>
+            <select class="form-select mb-3" name="subjectId"></select>
+            <label class="form-label">Faculty</label>
+            <select class="form-select mb-3" name="facultyId"></select>
+            <label class="form-label">Room</label>
+            <select class="form-select mb-3" name="roomId"></select>
+            <!-- The backend checks for clashes when you click Save -->
+            <div class="ok-item"><i class="bi bi-info-circle me-1"></i>Clash check is done when you click Save.</div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-outline-danger me-auto" id="removeBtn"><i class="bi bi-trash me-1"></i>Remove</button>
+            <button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button class="btn btn-primary" id="saveBtn">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Bootstrap JS (makes modals and tabs work) + our small JS files -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script src="js/app.js"></script>
+<script src="js/timetable.js"></script>
+</body>
+</html>
