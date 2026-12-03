@@ -64,6 +64,12 @@ are no clashes, overloads or empty periods.
 
 ## Tests
 
+Install the test tools once, then run all tests before merging to `main`:
+
 ```
-python -m unittest discover -s tests
+pip install -r requirements-dev.txt
+pytest
 ```
+
+`pytest -v` lists every test by name. Each test uses its own temporary
+database, so `timetable.db` is never changed.
